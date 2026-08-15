@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meridian — A Field Atlas</title>
+<meta name="description" content="Search any country on earth for its flag, capital, population, currency, and live capital-city weather." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,340..600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="lat-lines" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">M</span>
+      <span class="brand-name">Meridian <span>// Atlas</span></span>
+    </a>
+    <nav class="links">
+      <a href="#top">Explore</a>
+      <a href="#results">Log</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Position not yet fixed</span>
+      <h1>Chart any country <em>in seconds.</em></h1>
+      <p class="lede">Search a nation to pull its flag, capital, population, currency and borders — then open a live weather reading for its capital city, straight off the instruments.</p>
+
+      <div class="search-panel">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <input type="text" id="searchInput" placeholder="Search a country — e.g. Bangladesh, Japan, Kenya…" autocomplete="off" spellcheck="false" aria-label="Search for a country" />
+            <div class="suggestions" id="suggestions" role="listbox"></div>
+          </div>
+          <button class="search-btn" id="searchBtn" type="button">
+            <svg class="compass-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#241B08" stroke-width="2" stroke-dasharray="14 10"/></svg>
+            <span class="btn-label">Chart it →</span>
+          </button>
+        </div>
+        <div class="chips">
+          <span class="chip-label">Try:</span>
+          <button class="chip" data-c="Bangladesh">Bangladesh</button>
+          <button class="chip" data-c="Japan">Japan</button>
+          <button class="chip" data-c="Norway">Norway</button>
+          <button class="chip" data-c="Brazil">Brazil</button>
+          <button class="chip" data-c="Kenya">Kenya</button>
+        </div>
+        <div class="status-line" id="statusLine">Loading atlas data…</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap">
+
+      <div class="empty-state" id="emptyState">
+        <strong>No coordinates fixed yet.</strong><br/>
+        Search for a country above, or pick one of the suggested waypoints, to open its field record — flag, capital, population, currency, timezone, and a live capital-city weather reading.
+      </div>
+
+      <article class="country-card" id="countryCard">
+        <svg class="route-svg" id="routeSvg" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,13 C150,2 250,24 300,13 C350,2 450,24 600,13" />
+        </svg>
+
+        <div class="head-panel">
+          <div class="flag-stamp">
+            <img id="flagImg" src="" alt="" />
+          </div>
+          <div class="head-meta">
+            <div class="badges">
+              <span class="badge" id="regionBadge">—</span>
+              <span class="badge teal" id="subregionBadge">—</span>
+            </div>
+            <h2 class="country-name" id="countryName">—</h2>
+            <p class="country-official" id="countryOfficial">—</p>
+
+            <div class="bearing-row">
+              <svg class="compass-rose" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" fill="none" stroke="#2B3B57" stroke-width="2"/>
+                <circle cx="50" cy="50" r="46" fill="none" stroke="#C9A24B" stroke-width="1" stroke-dasharray="1 7"/>
+                <text x="50" y="12" fill="#7C889E" font-size="8" text-anchor="middle" font-family="JetBrains Mono">N</text>
+                <g class="compass-needle" id="compassNeedle">
+                  <polygon points="50,16 45,50 50,84 55,50" fill="#E4C46F"/>
+                  <circle cx="50" cy="50" r="4" fill="#F3ECD8"/>
+                </g>
+              </svg>
+              <div class="coords">
+                <span class="label">Capital fix</span><br/>
+                <b id="coordText">— , —</b>
+              </div>
+            </div>
+
+            <a class="maps-link" id="mapsLink" href="#" target="_blank" rel="noopener">View on map ↗</a>
+          </div>
+        </div>
+
+        <div class="grid" id="dataGrid">
+          <div class="tile"><span class="tile-label">Capital</span><span class="tile-value" id="tileCapital">—</span></div>
+          <div class="tile"><span class="tile-label">Population</span><span class="tile-value" id="tilePopulation">—</span></div>
+          <div class="tile"><span class="tile-label">Area</span><span class="tile-value" id="tileArea">—</span></div>
+          <div class="tile"><span class="tile-label">Region</span><span class="tile-value small" id="tileRegion">—</span></div>
+          <div class="tile"><span class="tile-label">Languages</span><span class="tile-value small" id="tileLanguages">—</span></div>
+          <div class="tile"><span class="tile-label">Currencies</span><span class="tile-value small" id="tileCurrencies">—</span></div>
+          <div class="tile"><span class="tile-label">Timezones</span><span class="tile-value small" id="tileTimezones">—</span></div>
+          <div class="tile"><span class="tile-label">Driving side</span><span class="tile-value" id="tileDriving">—</span></div>
+          <div class="tile"><span class="tile-label">Calling code</span><span class="tile-value" id="tileCalling">—</span></div>
+
+          <div class="tile weather-tile">
+            <div class="wt-left">
+              <span class="tile-label">Capital weather</span>
+              <span class="tile-value small" id="tileWeatherTeaser">Live reading available</span>
+            </div>
+            <button class="more-btn" id="openWeatherBtn" type="button">☁ More details →</button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalCapital">
+    <div class="modal-head">
+      <div class="modal-title">
+        <img id="modalFlag" src="" alt="" />
+        <h3 id="modalCapital">—</h3>
+      </div>
+      <button class="close-btn" id="closeModalBtn" aria-label="Close weather details">✕</button>
+    </div>
+    <p class="modal-sub" id="modalCoords">— , —</p>
+
+    <div class="wx-loading" id="wxLoading">Reading the instruments…</div>
+    <div class="wx-error" id="wxError" style="display:none;"></div>
+
+    <div class="wx-now" id="wxNow">
+      <div class="wx-current">
+        <div class="wx-icon" id="wxIcon">—</div>
+        <div class="wx-temp" id="wxTemp">—°</div>
+        <div class="wx-desc">
+          <div class="wx-desc-main" id="wxDescMain">—</div>
+          <div class="wx-desc-sub" id="wxDescSub">Feels like —°</div>
+        </div>
+      </div>
+
+      <div class="wx-stats">
+        <div class="wx-stat"><div class="wx-stat-label">Humidity</div><div class="wx-stat-value" id="wxHumidity">—</div></div>
+        <div class="wx-stat"><div class="wx-stat-label">Wind</div><div class="wx-stat-value" id="wxWind">—</div></div>
+        <div class="wx-stat"><div class="wx-stat-label">Precipitation</div><div class="wx-stat-value" id="wxPrecip">—</div></div>
+        <div class="wx-stat"><div class="wx-stat-label">Local time</div><div class="wx-stat-value" id="wxLocalTime">—</div></div>
+      </div>
+
+      <div class="wx-forecast-title">Next 3 days</div>
+      <div class="wx-forecast" id="wxForecast"></div>
+    </div>
+  </div>
+</div>
+
+<footer id="about">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-name">Meridian <span style="color:var(--brass-bright)">// Atlas</span></span>
+      <p>A small field atlas for looking up any of the world's 250 countries — built as an API integration exercise, not an authority on borders.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Data sources</h4>
+        <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">Country dataset ↗</a>
+        <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo weather ↗</a>
+        <a href="https://flagcdn.com" target="_blank" rel="noopener">FlagCDN ↗</a>
+      </div>
+      <div class="footer-col">
+        <h4>Project</h4>
+        <a href="#top">Back to search</a>
+        <a href="#results">Latest lookup</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>MIS455 — API Integration Assignment</span>
+    <span id="yearSpan">© 2026 Meridian Atlas</span>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
